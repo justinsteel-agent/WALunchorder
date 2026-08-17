@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<meta name="theme-color" content="#FFFFFF">
+<title>Lunch Orders — Williamsburg Academy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================================================
+   THEME — Williamsburg Academy. Forest green sampled directly from the
+   school seal (#006636, measured range #006432–#006636) on white.
+   One green does all the work: it clears 7.1:1 against white, so no
+   secondary shade is needed. Minimal chrome — hairlines, type, whitespace.
+   =========================================================================== */
+:root{
+  color-scheme: light only;   /* never let the OS invert this page */
+  --green:#006636;
+  --green-lo:#007C42;   /* hover only */
+  --wash:#F2F8F4;       /* faintest green, for selected states */
+  --white:#FFFFFF;
+  --ink:#1B2420;        /* body text — dark, but green-black not pure black */
+  --rule:#E1E7E3;       /* hairlines */
+  --rule-mid:#B9C6BF;   /* input borders */
+  --muted:#4E5B55;      /* secondary text — 7.4:1, readable at small sizes */
+  --dim:#5E6C65;        /* disabled/locked — still 5.8:1, never invisible */
+  --alert:#A8322D;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:#FFFFFF}
+main,section,.step,.wrap,header .txt,footer{background:#FFFFFF}
+
+/* Some mobile browsers still try to force a dark canvas. Pin it. */
+@media (prefers-color-scheme:dark){
+  html,body,main,section,.step,.wrap,header,header .txt,footer,.panel,.strip,.rail,.modal{
+    background:#FFFFFF!important;
+    color:#1B2420!important;
+  }
+  .alpha{background:#F2F8F4!important}
+  .day.picked{background:#F2F8F4!important}
+  input,select{background:transparent!important;color:#1B2420!important}
+  .step .num,button.primary{background:#006636!important;color:#FFFFFF!important}
+}
+body{background:var(--white);color:var(--ink);font-family:'Barlow',system-ui,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.sign{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-weight:600;line-height:1.05}
+.mono{font-family:'Courier Prime',monospace}
+.wrap{max-width:1180px;margin:0 auto}
+
+.alpha{background:var(--wash);color:var(--ink);padding:9px 20px;font-size:13.5px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:center;text-align:center;border-bottom:1px solid var(--rule)}
+.alpha b{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:13px;color:var(--green)}
+.alpha a{color:var(--green);font-weight:600}
+
+header{background:var(--white);color:var(--ink);border-bottom:1px solid var(--rule)}
+.mast{display:flex;align-items:center;gap:18px;padding:26px 20px 22px}
+.plate{flex:none;display:grid;place-items:center}
+.plate img{display:block;height:56px;width:auto}
+.mast .txt{flex:1;min-width:0}
+.mast h1{margin:0;font-size:clamp(24px,4.4vw,38px)}
+.mast h1 .sub{color:var(--green)}
+.mast .stallions{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:'Barlow Condensed',sans-serif;font-weight:600;margin-top:5px}
+.mascot{flex:none;width:58px;height:58px;object-fit:contain;mix-blend-mode:multiply}
+@media (max-width:700px){.mascot{width:42px;height:42px}.plate img{height:40px}.mast{gap:12px;padding:18px 16px 14px}}
+.subbar{border-top:1px solid var(--rule);padding:12px 20px;font-size:14px;color:var(--muted)}
+
+main{max-width:1180px;margin:0 auto;padding:26px 20px 90px;display:grid;grid-template-columns:1fr 340px;gap:30px;align-items:start}
+@media (max-width:960px){main{grid-template-columns:1fr;padding-bottom:30px}}
+section{margin-bottom:32px}
+.step{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.step .num{font-family:'Courier Prime',monospace;font-weight:700;font-size:12px;background:var(--green);color:#fff;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none}
+.step h2{margin:0;font-size:21px;letter-spacing:.05em}
+.step .hint{font-size:13.5px;color:var(--muted);letter-spacing:0;text-transform:none;font-family:'Barlow',sans-serif;font-weight:400}
+
+.panel{background:var(--white);border:1px solid var(--rule);padding:20px}
+.fields{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.fields.three{grid-template-columns:repeat(3,1fr)}
+@media (max-width:760px){.fields,.fields.three{grid-template-columns:1fr}}
+.legend{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.09em;font-size:13.5px;font-weight:700;color:var(--green);border-bottom:1px solid var(--rule);padding-bottom:5px;margin:0 0 12px}
+.legend.sp{margin-top:20px}
+label{display:block;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;font-weight:600;color:var(--green);margin-bottom:6px}
+input,select{width:100%;padding:10px 2px;font-size:15px;font-family:'Barlow',sans-serif;border:none;border-bottom:1.5px solid var(--rule-mid);background:transparent;color:var(--ink);border-radius:0}
+select:disabled{color:var(--muted);border-bottom-style:dotted}
+input:focus,select:focus{outline:none;border-bottom-color:var(--green);border-bottom-width:2px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.note{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+.note strong{color:var(--alert)}
+
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.weekbar .lbl{font-size:21px;letter-spacing:.09em}
+.nav{display:flex;gap:6px}
+.nav button{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-weight:600;background:none;border:1px solid var(--rule-mid);color:var(--ink);padding:7px 14px;cursor:pointer;font-size:13.5px}
+.nav button:hover:not(:disabled){border-color:var(--green);color:var(--green)}
+.nav button:disabled{color:var(--dim);border-color:var(--rule);cursor:not-allowed}
+
+/* signature: the week is a perforated strip of five meal tickets */
+.strip{display:grid;grid-template-columns:repeat(5,1fr);background:var(--white);border-top:2px solid var(--green);border-bottom:1px solid var(--rule)}
+@media (max-width:820px){.strip{grid-template-columns:1fr}}
+.day{position:relative;background:none;border:none;border-right:1px solid var(--rule);border-top:3px solid transparent;padding:15px 13px 16px;text-align:left;cursor:pointer;min-height:150px;display:flex;flex-direction:column;gap:3px;font-family:'Barlow',sans-serif;color:var(--ink);transition:border-color .12s ease}
+.day:last-child{border-right:none}
+@media (max-width:820px){.day{border-right:none;border-bottom:1px solid var(--rule);border-top:none;border-left:3px solid transparent;min-height:0}.day:last-child{border-bottom:none}}
+.day:hover:not(:disabled){border-top-color:var(--rule-mid)}
+.day .dwd{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:13px;color:var(--muted);font-weight:700}
+.day .dnum{font-family:'Barlow Condensed',sans-serif;font-size:30px;font-weight:700;line-height:.9;margin-bottom:2px;color:var(--green)}
+.day .vendor{font-size:12.5px;color:var(--green);font-weight:600;line-height:1.25}
+.day .special{display:inline-block;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:12px;font-weight:700;color:var(--green);border-bottom:1.5px solid var(--green);padding-bottom:1px;align-self:flex-start;margin-top:4px}
+.day .cnt{font-family:'Courier Prime',monospace;font-size:12.5px;margin-top:auto;padding-top:8px;color:var(--green);font-weight:700}
+.day .add{font-size:13px;color:var(--muted);margin-top:auto;padding-top:8px}
+.day:disabled{cursor:default;background:transparent;color:var(--dim)}
+.day:disabled .dnum,.day:disabled .vendor,.day:disabled .dwd,.day:disabled .add{color:var(--dim)}
+.day:disabled .vendor,.day:disabled .dnum{color:var(--muted)}
+.day.picked{background:var(--wash);border-top-color:var(--green)}
+.day.picked::after{content:"";position:absolute;right:13px;top:16px;width:7px;height:7px;border-radius:50%;background:var(--green);pointer-events:none}
+.weeknote{font-size:13.5px;color:var(--muted);margin:10px 0 0}
+
+.rail{position:sticky;top:18px;background:var(--white);border:1px solid var(--rule);border-top:2px solid var(--green)}
+@media (max-width:960px){.rail{position:static}}
+.rail h3{margin:0;padding:15px 18px 11px;font-size:17px;letter-spacing:.08em;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;border-bottom:1px solid var(--rule)}
+.rail .body{padding:12px 16px 16px;max-height:50vh;overflow:auto}
+.who{font-size:13.5px;color:var(--muted);margin:0 0 12px;padding-bottom:11px;border-bottom:1px solid var(--rule)}
+.who b{color:var(--ink)}
+.rline{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:4px 0}
+.rline .n{flex:1}
+.rweek{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:12.5px;font-weight:700;color:var(--green);border-bottom:1.5px solid var(--green);padding:0 0 3px;margin:0 0 9px}
+.rday{margin-bottom:12px}
+.rday .hd{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:700;color:var(--green);display:flex;justify-content:space-between;border-bottom:1px solid var(--rule);padding-bottom:3px;margin-bottom:4px}
+.rday .hd button{background:none;border:none;color:var(--alert);font-size:12.5px;cursor:pointer;font-family:'Barlow',sans-serif;letter-spacing:0;text-transform:none;padding:0}
+.total{border-top:1.5px solid var(--green);padding:13px 18px;display:flex;justify-content:space-between;align-items:baseline}
+.total .lbl{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-weight:700;font-size:15px}
+.total .amt{font-family:'Courier Prime',monospace;font-weight:700;font-size:24px}
+.acts{padding:0 18px 16px;display:grid;gap:8px}
+button.primary{background:var(--green);color:#fff;border:none;padding:12px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:15px}
+button.primary:hover:not(:disabled){background:var(--green-lo)}
+button.primary:disabled{background:transparent;color:var(--muted);border:1px solid var(--rule-mid);cursor:not-allowed}
+button.ghost{background:none;border:none;padding:6px;cursor:pointer;font-size:13px;color:var(--muted);font-family:'Barlow',sans-serif;text-decoration:underline;text-underline-offset:3px}
+button.ghost:hover{color:var(--green)}
+.empty-rail{font-size:13.5px;color:var(--muted);padding:6px 0 2px}
+.remind{font-size:12.5px;color:var(--muted);padding:11px 18px 15px;border-top:1px solid var(--rule);margin:0}
+
+.scrim{position:fixed;inset:0;background:rgba(255,255,255,.86);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:20px;overflow:auto;z-index:50}
+.scrim.open{display:flex}
+.modal{background:var(--white);width:100%;max-width:620px;border:1px solid var(--rule-mid);border-top:4px solid var(--green);box-shadow:0 10px 40px rgba(0,102,54,.16);margin:auto 0}
+.modal .mh{background:var(--white);color:var(--ink);padding:18px 20px 14px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid var(--green)}
+.modal .mh .d{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.1em;font-size:21px;font-weight:600}
+.modal .mh .v{font-size:13px;color:var(--green);margin-top:3px}
+.modal .mh button{background:none;border:none;color:var(--muted);width:30px;height:30px;cursor:pointer;font-size:22px;line-height:1;flex:none}
+.mb{padding:16px 18px 6px}
+.mgroup{margin-bottom:16px}
+.mgroup>.gt{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-size:13.5px;font-weight:700;color:var(--green);border-bottom:1px solid var(--rule);padding-bottom:4px;margin-bottom:6px}
+.item{display:flex;align-items:center;gap:10px;padding:9px 2px;background:none;border:none;border-bottom:1px solid var(--rule);margin:0}
+.item.locked .nm,.item.locked .pr{color:var(--dim)}
+.item .nm{flex:1;font-size:14.5px}
+.item .pr{font-family:'Courier Prime',monospace;font-size:13.5px}
+.qty{display:flex;align-items:center;gap:6px;flex:none}
+.qty button{width:28px;height:28px;border:1px solid var(--rule-mid);background:#fff;cursor:pointer;font-size:15px;line-height:1;font-family:'Barlow',sans-serif}
+.qty button:hover:not(:disabled){border-color:var(--green);color:var(--green)}
+.qty button:disabled{color:var(--dim);border-color:var(--rule);cursor:not-allowed}
+.qty .q{font-family:'Courier Prime',monospace;font-weight:700;width:20px;text-align:center;font-size:15px}
+.lockmsg{font-size:12.5px;color:var(--alert);font-style:italic}
+.mf{padding:14px 20px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid var(--rule)}
+.mf .sum{font-family:'Courier Prime',monospace;font-size:15px}
+
+.fab{position:fixed;right:16px;bottom:16px;z-index:40;background:var(--white);color:var(--green);border:1px solid var(--rule-mid);padding:11px 16px;cursor:pointer;font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;letter-spacing:.07em;font-weight:700;font-size:13.5px;box-shadow:0 2px 14px rgba(0,102,54,.14)}
+footer{border-top:1px solid var(--rule);padding:22px 20px;font-size:13px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="alpha">
+  <b>Alpha test</b>
+  <span>Order like it's real — nothing is charged and no teacher is emailed.</span>
+  <a href="#" id="feedbackTop">Tell us what broke</a>
+</div>
+
+<header>
+  <div class="wrap mast">
+    <span class="plate" id="plate">
+      <img src="assets/wa-seal.png" alt="Williamsburg Academy Stallions"
+           onerror="document.getElementById('plate').style.display='none'">
+    </span>
+    <div class="txt">
+      <h1 class="sign">Lunch <span class="sub">Orders</span></h1>
+      <div class="stallions">Williamsburg Academy &middot; Home of the Stallions</div>
+    </div>
+    <img class="mascot" src="assets/wa-stallion.png" alt="Stallions mascot"
+         onerror="this.style.display='none'">
+  </div>
+  <div class="subbar"><div class="wrap">Order one week at a time. Lunch is delivered to your child's homeroom.</div></div>
+</header>
+
+<main>
+  <div>
+    <section>
+      <div class="step"><span class="num">1</span><h2 class="sign">Who's Ordering</h2></div>
+      <div class="panel">
+        <p class="legend">Parent or guardian</p>
+        <div class="fields">
+          <div><label for="parent">Your name</label>
+            <input type="text" id="parent" placeholder="First and last name" autocomplete="name"></div>
+          <div><label for="email">Your email</label>
+            <input type="email" id="email" placeholder="you@example.com" autocomplete="email"></div>
+        </div>
+        <p class="note">We use your email for the order confirmation and a weekly reminder to order. You can turn reminders off from any of those emails.</p>
+
+        <p class="legend sp">Student</p>
+        <div class="fields three">
+          <div><label for="student">Student name</label>
+            <input type="text" id="student" placeholder="First and last name" autocomplete="off"></div>
+          <div><label for="grade">Grade</label>
+            <select id="grade"><option value="">Select a grade</option></select></div>
+          <div><label for="teacher" id="teacherLabel">Homeroom teacher</label>
+            <select id="teacher" disabled><option value="">Select a grade first</option></select></div>
+        </div>
+        <p class="note" id="gradeNote"></p>
+      </div>
+    </section>
+
+    <section>
+      <div class="step"><span class="num">2</span><h2 class="sign">Pick This Week's Days</h2>
+        <span class="hint">Tap a day to choose food</span></div>
+      <div class="weekbar">
+        <div class="lbl sign" id="weekLabel"></div>
+        <div class="nav">
+          <button id="prevWk" type="button">&larr; Previous week</button>
+          <button id="nextWk" type="button">Next week &rarr;</button>
+        </div>
+      </div>
+      <div class="strip" id="strip"></div>
+      <p class="weeknote" id="weeknote"></p>
+    </section>
+  </div>
+
+  <aside class="rail">
+    <h3>Order Summary</h3>
+    <div class="body">
+      <p class="who" id="who">No student selected yet.</p>
+      <div id="railItems"><p class="empty-rail">Nothing selected. Tap a day to start.</p></div>
+    </div>
+    <div class="total"><span class="lbl">Total</span><span class="amt" id="total">$0.00</span></div>
+    <div class="acts">
+      <button class="primary" id="submit" disabled type="button">Submit Order</button>
+      <button class="ghost" id="clear" type="button">Clear all days</button>
+    </div>
+    <p class="remind">Charges draw against your child's funded lunch account. Nothing is paid on this page.</p>
+  </aside>
+</main>
+
+<button class="fab" id="feedback" type="button">Send feedback</button>
+
+<footer><div class="wrap">
+  <span>Menu and prices from the school's published 2026&ndash;27 lunch menu.</span>
+  <span class="mono">alpha v0.2</span>
+</div></footer>
+
+<div class="scrim" id="scrim" role="dialog" aria-modal="true" aria-labelledby="modalDay">
+  <div class="modal">
+    <div class="mh">
+      <div><div class="d" id="modalDay"></div><div class="v" id="modalVendor"></div></div>
+      <button id="closeModal" type="button" aria-label="Close">&times;</button>
+    </div>
+    <div class="mb" id="modalBody"></div>
+    <div class="mf"><span class="sum" id="modalSum"></span>
+      <button class="primary" id="doneModal" type="button">Done</button></div>
+  </div>
+</div>
+
+<script>
+/* ==========================================================================
+   CONFIG — the office edits the Menu/Roster/Specials tabs of the Google Sheet.
+   Everything below is only a fallback for when the sheet is unreachable.
+   ========================================================================== */
+const ENDPOINT = "";            // paste your Apps Script /exec URL here
+const FEEDBACK_TO = "justin@thesteel.group";
+
+const ROSTER = [
+  { grade:"3K",  homeroom:true,  teachers:["Kristin Williams"] },
+  { grade:"4K",  homeroom:true,  teachers:["Brandi Gibbons"] },
+  { grade:"5K",  homeroom:true,  teachers:["Carlette Morris","McKenzie Morris"] },
+  { grade:"1st", homeroom:true,  teachers:["Abby Tisdale","Jada Cox"] },
+  { grade:"2nd", homeroom:true,  teachers:["Kent Burrows","Pam Williamson"] },
+  { grade:"3rd", homeroom:true,  teachers:["Rebecca Cox","Susan Necessary"] },
+  { grade:"4th", homeroom:true,  teachers:["Teresa Ann Dorn"] },
+  { grade:"5th", homeroom:true,  teachers:["Amy Graham","Erin Munn","Jessica Brown"] },
+  { grade:"6th", homeroom:false, teachers:[] },
+  { grade:"7th", homeroom:false, teachers:[] },
+  { grade:"8th", homeroom:false, teachers:[] },
+  { grade:"9th", homeroom:false, teachers:[] },
+  { grade:"10th",homeroom:false, teachers:[] },
+  { grade:"11th",homeroom:false, teachers:[] },
+  { grade:"12th",homeroom:false, teachers:[] }
+];
+const AGE_GATED_GRADES = ["3K","4K","5K","1st","2nd","3rd"];
+
+const DAILY = [
+  { name:"Cheese Pizza", price:3.00 }, { name:"Pepperoni Pizza", price:3.00 },
+  { name:"PB&J Sandwich", price:1.50 }, { name:"Waffle", price:2.00 },
+  { name:"Chocolate Waffle", price:2.00 }
+];
+const EXTRAS = [
+  { name:"Juice Pouch", price:0.50 }, { name:"Gatorade", price:1.50 },
+  { name:"Granola Bar", price:1.00 }, { name:"Apple Sauce", price:1.00 },
+  { name:"Chips", price:2.00 },
+  { name:"Soda / Water", price:2.00, gated:true }, { name:"Candy", price:2.00, gated:true }
+];
+const WEEKDAY_MENU = {
+  1:{ vendor:"Downtown Cafe", items:[{name:"Chicken Sandwich",price:4.50},{name:"Chicken Wrap",price:4.50},{name:"Spaghetti",price:4.50}]},
+  2:{ vendor:"Jarrito's", items:[{name:"Chicken Bowl",price:4.25},{name:"Quesadilla",price:4.25}]},
+  3:{ vendor:"PTO Pizza + Chick-fil-A", items:[{name:"Cheese Pizza (PTO)",price:2.00},{name:"Pepperoni Pizza (PTO)",price:2.25},{name:"Hot Dog",price:2.25},{name:"Nachos",price:3.25},{name:"Chick-fil-A Nuggets",price:4.50},{name:"Chick-fil-A Sandwich",price:6.00}]},
+  4:{ vendor:"Sonic", items:[{name:"Jr. Cheeseburger",price:2.00},{name:"Corn Dog",price:1.50},{name:"Chicken Strip Sandwich",price:2.25}]},
+  5:{ vendor:"Brown's BBQ", items:[{name:"BBQ Sandwich",price:4.00},{name:"Pileau",price:4.00},{name:"Mac and Cheese Bowl",price:4.00}]}
+};
+const SPECIALS = {
+  PIZZA:{ label:"Pizza Day", vendor:"Pizza Day", items:[{name:"Cheese Pizza",price:2.00},{name:"Pepperoni Pizza",price:2.25}]},
+  HOTDOG:{ label:"Hot Dog & Nacho", vendor:"Hot Dog & Nacho Day", items:[{name:"Hot Dog",price:2.25},{name:"Nachos",price:3.25}]},
+  CFA:{ label:"Chick-fil-A", vendor:"Chick-fil-A Day", items:[{name:"Chick-fil-A Nuggets",price:4.50},{name:"Chick-fil-A Sandwich",price:6.00}]}
+};
+const SPECIAL_DATES = {
+  "2026-08-13":"PIZZA","2026-08-19":"PIZZA","2026-09-02":"PIZZA","2026-09-16":"PIZZA",
+  "2026-09-30":"PIZZA","2026-10-14":"PIZZA","2026-10-28":"PIZZA","2026-11-11":"PIZZA",
+  "2026-12-02":"PIZZA","2027-01-06":"PIZZA","2027-01-20":"PIZZA","2027-02-03":"PIZZA",
+  "2027-02-17":"PIZZA","2027-03-03":"PIZZA","2027-03-17":"PIZZA","2027-04-07":"PIZZA",
+  "2027-04-21":"PIZZA","2027-05-05":"PIZZA",
+  "2026-08-14":"HOTDOG","2026-09-09":"HOTDOG","2026-10-07":"HOTDOG","2026-11-04":"HOTDOG",
+  "2026-12-09":"HOTDOG","2027-01-27":"HOTDOG","2027-02-24":"HOTDOG","2027-03-24":"HOTDOG","2027-04-28":"HOTDOG",
+  "2026-08-26":"CFA","2026-09-23":"CFA","2026-10-21":"CFA","2026-11-18":"CFA",
+  "2027-01-13":"CFA","2027-02-10":"CFA","2027-03-10":"CFA","2027-04-14":"CFA","2027-05-12":"CFA"
+};
+const NO_SCHOOL = ["2026-09-07","2026-11-25","2026-11-26","2026-11-27"];
+const YEAR = { start:"2026-08-01", end:"2027-05-31" };
+
+/* ========================================================================== */
+const $ = id => document.getElementById(id);
+const order = {};
+let CUTOFF_HOUR = 20;
+let weekStart;
+let openDate = null;
+
+const money = n => "$" + n.toFixed(2);
+const key = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const parse = iso => { const [y,m,d] = iso.split("-").map(Number); return new Date(y,m-1,d); };
+function mondayOf(d){ const c = new Date(d.getFullYear(),d.getMonth(),d.getDate()); const w = c.getDay(); c.setDate(c.getDate() - (w===0 ? 6 : w-1)); return c; }
+function addDays(d,n){ const c = new Date(d); c.setDate(c.getDate()+n); return c; }
+const weekOf = iso => key(mondayOf(parse(iso)));
+
+function weekTitle(mon){
+  const fri = addDays(mon,4);
+  const a = mon.toLocaleDateString("en-US",{month:"long",day:"numeric"});
+  const b = fri.toLocaleDateString("en-US", mon.getMonth()===fri.getMonth() ? {day:"numeric"} : {month:"long",day:"numeric"});
+  return `Week of ${a}–${b}`;
+}
+function menuFor(iso, dow){
+  const sp = SPECIAL_DATES[iso];
+  if (sp && SPECIALS[sp]) return { vendor:SPECIALS[sp].vendor, items:SPECIALS[sp].items, special:SPECIALS[sp].label };
+  const w = WEEKDAY_MENU[dow];
+  return w ? { vendor:w.vendor, items:w.items, special:null } : null;
+}
+const gated = () => AGE_GATED_GRADES.includes($("grade").value);
+function pastCutoff(iso){
+  const d = parse(iso);
+  return new Date() >= new Date(d.getFullYear(), d.getMonth(), d.getDate()-1, CUTOFF_HOUR, 0, 0);
+}
+
+/* ---------- live config ---------- */
+async function loadConfig(){
+  if (!ENDPOINT) return;
+  try{
+    const cfg = await (await fetch(ENDPOINT)).json();
+    if (!cfg.ok) return;
+    if (typeof cfg.cutoffHour === "number") CUTOFF_HOUR = cfg.cutoffHour;
+
+    if (cfg.roster?.length){
+      ROSTER.length = 0; cfg.roster.forEach(r => ROSTER.push(r));
+      buildGrades(); AGE_GATED_GRADES.length = 0;
+    }
+    if (cfg.menu?.length){
+      const DOW = { Mon:1, Tue:2, Wed:3, Thu:4, Fri:5 };
+      Object.keys(WEEKDAY_MENU).forEach(k => delete WEEKDAY_MENU[k]);
+      DAILY.length = 0; EXTRAS.length = 0;
+      cfg.menu.forEach(m => {
+        const it = { name:m.name, price:m.price };
+        if (m.gradeMin) it.gated = true;
+        if (m.day === "Daily") DAILY.push(it);
+        else if (m.day === "Extras") EXTRAS.push(it);
+        else if (DOW[m.day]){
+          const d = DOW[m.day];
+          WEEKDAY_MENU[d] = WEEKDAY_MENU[d] || { vendor:m.vendor, items:[] };
+          WEEKDAY_MENU[d].items.push(it);
+        }
+      });
+    }
+    if (cfg.specials && Object.keys(cfg.specials).length){
+      Object.keys(SPECIAL_DATES).forEach(k => delete SPECIAL_DATES[k]);
+      Object.keys(SPECIALS).forEach(k => delete SPECIALS[k]);
+      Object.entries(cfg.specials).forEach(([iso,s]) => {
+        const k = "S_" + iso;
+        SPECIALS[k] = { label:s.label, vendor:s.vendor, items:s.items };
+        SPECIAL_DATES[iso] = k;
+      });
+    }
+    if (cfg.closed?.length){ NO_SCHOOL.length = 0; cfg.closed.forEach(d => NO_SCHOOL.push(d)); }
+    drawWeek(); refresh();
+  } catch(err){ console.warn("Live menu unavailable, using built-in data.", err); }
+}
+
+/* ---------- step 1 ---------- */
+function buildGrades(){
+  const sel = $("grade"), cur = sel.value;
+  sel.innerHTML = '<option value="">Select a grade</option>';
+  ROSTER.forEach(r => { const o = document.createElement("option"); o.value = r.grade; o.textContent = r.grade; sel.appendChild(o); });
+  if (cur) sel.value = cur;
+}
+
+$("grade").addEventListener("change", () => {
+  const row = ROSTER.find(r => r.grade === $("grade").value);
+  const sel = $("teacher");
+  sel.innerHTML = "";
+  if (!row){
+    sel.disabled = true; sel.innerHTML = '<option value="">Select a grade first</option>';
+    $("gradeNote").textContent = "";
+  } else if (row.homeroom){
+    sel.disabled = false;
+    $("teacherLabel").textContent = "Homeroom teacher";
+    sel.innerHTML = '<option value="">Select a teacher</option>';
+    row.teachers.forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; sel.appendChild(o); });
+    $("gradeNote").innerHTML = AGE_GATED_GRADES.includes(row.grade)
+      ? "Lunch is delivered to the classroom. <strong>Soda and candy are not sold below 4th grade</strong>, so those items are locked."
+      : "Lunch is delivered to the classroom.";
+  } else {
+    sel.disabled = false;
+    $("teacherLabel").textContent = "First period teacher (optional)";
+    sel.innerHTML = '<option value="">Cafeteria pickup — no teacher needed</option>';
+    row.teachers.forEach(t => { const o = document.createElement("option"); o.value = t; o.textContent = t; sel.appendChild(o); });
+    $("gradeNote").textContent = "Grades 6–12 pick up in the cafeteria.";
+  }
+  drawWeek(); refresh();
+});
+["parent","email","student"].forEach(id => $(id).addEventListener("input", refresh));
+$("teacher").addEventListener("change", refresh);
+
+/* ---------- week strip ---------- */
+function drawWeek(){
+  $("weekLabel").textContent = weekTitle(weekStart);
+  $("prevWk").disabled = key(addDays(weekStart,-7)) < YEAR.start;
+  $("nextWk").disabled = key(addDays(weekStart,7)) > YEAR.end;
+
+  const strip = $("strip"); strip.innerHTML = "";
+  let open = 0;
+
+  for (let i=0;i<5;i++){
+    const dt = addDays(weekStart,i);
+    const iso = key(dt), dow = dt.getDay();
+    const holiday = NO_SCHOOL.includes(iso);
+    const late = pastCutoff(iso);
+    const m = menuFor(iso,dow);
+    const n = order[iso] ? Object.values(order[iso]).reduce((s,x)=>s+x.qty,0) : 0;
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "day" + (n ? " picked" : "");
+    const head = `<span class="dwd">${dt.toLocaleDateString("en-US",{weekday:"long"})}</span>
+                  <span class="dnum">${dt.getDate()}</span>`;
+
+    if (holiday || !m){
+      btn.disabled = true;
+      btn.innerHTML = head + `<span class="vendor">${holiday ? "No school" : "No lunch service"}</span>`;
+    } else if (late){
+      btn.disabled = true;
+      btn.innerHTML = head + `<span class="vendor">${m.vendor}</span><span class="add">Ordering closed</span>`;
+    } else {
+      open++;
+      btn.innerHTML = head +
+        `<span class="vendor">${m.vendor}</span>` +
+        (m.special ? `<span class="special">${m.special}</span>` : "") +
+        (n ? `<span class="cnt">${n} item${n>1?"s":""} · ${money(dayTotal(iso))}</span>`
+           : `<span class="add">Tap to add lunch</span>`);
+      btn.addEventListener("click", () => openDay(iso));
+    }
+    btn.setAttribute("aria-label", dt.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}) + (m ? " — " + m.vendor : ""));
+    strip.appendChild(btn);
+  }
+
+  $("weeknote").textContent = open === 0
+    ? "Every day this week is past the ordering cutoff. Use “Next week” to order ahead."
+    : `Ordering closes at ${new Date(0,0,0,CUTOFF_HOUR).toLocaleTimeString("en-US",{hour:"numeric"})} the night before each day.`;
+}
+$("prevWk").addEventListener("click", () => { weekStart = addDays(weekStart,-7); drawWeek(); });
+$("nextWk").addEventListener("click", () => { weekStart = addDays(weekStart,7); drawWeek(); });
+
+/* ---------- modal ---------- */
+function openDay(iso){
+  openDate = iso;
+  const dt = parse(iso);
+  const menu = menuFor(iso, dt.getDay());
+  $("modalDay").textContent = dt.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
+  $("modalVendor").textContent = menu.special ? `${menu.special} — ${menu.vendor}` : menu.vendor;
+
+  const groups = [
+    { title: menu.special || `${menu.vendor} — today only`, items: menu.items },
+    { title: "Available every day", items: DAILY },
+    { title: "Drinks & snacks", items: EXTRAS }
+  ];
+  $("modalBody").innerHTML = groups.map(gr => `
+    <div class="mgroup"><div class="gt">${gr.title}</div>
+    ${gr.items.map(it => {
+      const lock = it.gated && gated();
+      const q = order[iso]?.[it.name]?.qty || 0;
+      return `<div class="item${lock?" locked":""}">
+        <span class="nm">${it.name}${lock?' <span class="lockmsg">4th grade and up</span>':""}</span>
+        <span class="pr">${money(it.price)}</span>
+        <span class="qty">
+          <button type="button" data-n="${it.name}" data-p="${it.price}" data-v="-1" ${q===0||lock?"disabled":""}>&minus;</button>
+          <span class="q">${q}</span>
+          <button type="button" data-n="${it.name}" data-p="${it.price}" data-v="1" ${lock?"disabled":""}>+</button>
+        </span></div>`;
+    }).join("")}</div>`).join("");
+
+  $("modalBody").querySelectorAll("button[data-n]").forEach(b =>
+    b.addEventListener("click", () => { bump(iso,b.dataset.n,parseFloat(b.dataset.p),parseInt(b.dataset.v,10)); openDay(iso); }));
+
+  $("modalSum").textContent = "Day total " + money(dayTotal(iso));
+  $("scrim").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+function closeModal(){ $("scrim").classList.remove("open"); document.body.style.overflow=""; openDate=null; drawWeek(); refresh(); }
+$("closeModal").addEventListener("click", closeModal);
+$("doneModal").addEventListener("click", closeModal);
+$("scrim").addEventListener("click", e => { if (e.target === $("scrim")) closeModal(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && openDate) closeModal(); });
+
+/* ---------- state ---------- */
+function bump(iso,name,price,delta){
+  order[iso] = order[iso] || {};
+  const next = (order[iso][name]?.qty || 0) + delta;
+  if (next <= 0) delete order[iso][name]; else order[iso][name] = { price, qty:next };
+  if (!Object.keys(order[iso]).length) delete order[iso];
+}
+const dayTotal = iso => Object.values(order[iso]||{}).reduce((s,i)=>s+i.price*i.qty,0);
+const grandTotal = () => Object.keys(order).reduce((s,iso)=>s+dayTotal(iso),0);
+
+function refresh(){
+  const p = $("parent").value.trim(), em = $("email").value.trim();
+  const name = $("student").value.trim(), grade = $("grade").value, teacher = $("teacher").value;
+  const row = ROSTER.find(r => r.grade === grade);
+
+  $("who").innerHTML = (name || grade)
+    ? `<b>${name || "Unnamed student"}</b>${grade ? " · " + grade : ""}` +
+      `${teacher ? "<br>" + teacher : (row && !row.homeroom ? "<br>Cafeteria pickup" : "")}` +
+      `${em ? `<br><span class="mono">${em}</span>` : ""}`
+    : "No student selected yet.";
+
+  const days = Object.keys(order).sort();
+  const weeks = {};
+  days.forEach(iso => { const w = weekOf(iso); (weeks[w] = weeks[w] || []).push(iso); });
+
+  $("railItems").innerHTML = days.length
+    ? Object.keys(weeks).sort().map(wk => `
+        <div class="rweek">${weekTitle(parse(wk))}</div>
+        ${weeks[wk].map(iso => `
+          <div class="rday">
+            <div class="hd"><span>${parse(iso).toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"})}</span>
+              <button type="button" data-rm="${iso}">remove</button></div>
+            ${Object.entries(order[iso]).map(([n,i]) =>
+              `<div class="rline"><span class="n">${i.qty} × ${n}</span><span class="mono">${money(i.price*i.qty)}</span></div>`).join("")}
+          </div>`).join("")}`).join("")
+    : '<p class="empty-rail">Nothing selected. Tap a day to start.</p>';
+
+  $("railItems").querySelectorAll("button[data-rm]").forEach(b =>
+    b.addEventListener("click", () => { delete order[b.dataset.rm]; drawWeek(); refresh(); }));
+
+  $("total").textContent = money(grandTotal());
+
+  const emailOk = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em);
+  const needsTeacher = row && row.homeroom;
+  const ok = p && emailOk && name && grade && days.length && (!needsTeacher || teacher);
+  $("submit").disabled = !ok;
+  $("submit").textContent =
+      !p ? "Add your name"
+    : !emailOk ? "Add a valid email"
+    : !name ? "Add student name"
+    : !grade ? "Select a grade"
+    : (needsTeacher && !teacher) ? "Select a teacher"
+    : !days.length ? "Pick at least one day"
+    : `Submit order — ${money(grandTotal())}`;
+}
+
+/* ---------- submit ---------- */
+function payload(){
+  const days = Object.keys(order).sort();
+  return {
+    parentName: $("parent").value.trim(),
+    parentEmail: $("email").value.trim().toLowerCase(),
+    student: $("student").value.trim(),
+    grade: $("grade").value,
+    teacher: $("teacher").value || null,
+    delivery: ROSTER.find(r => r.grade === $("grade").value)?.homeroom ? "classroom" : "cafeteria",
+    weeks: Array.from(new Set(days.map(weekOf))).sort(),
+    submittedAt: new Date().toISOString(),
+    days: days.map(iso => ({
+      date: iso, weekOf: weekOf(iso),
+      items: Object.entries(order[iso]).map(([name,i]) => ({ name, price:i.price, qty:i.qty })),
+      subtotal: +dayTotal(iso).toFixed(2)
+    })),
+    total: +grandTotal().toFixed(2)
+  };
+}
+$("submit").addEventListener("click", async () => {
+  const data = payload(), btn = $("submit");
+  if (!ENDPOINT){
+    console.log("ORDER PAYLOAD", data);
+    alert(`Demo mode — nothing was sent.\n\n${data.student}\n${data.days.length} day(s) · ${money(data.total)}\n\nAdd your Apps Script URL to ENDPOINT to go live.`);
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Sending…";
+  try{
+    const res = await fetch(ENDPOINT, { method:"POST", headers:{ "Content-Type":"text/plain;charset=utf-8" }, body:JSON.stringify(data) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || "Order was not accepted.");
+    let msg = `Order sent for ${data.student}.\nConfirmation ${out.orderId}\n${data.days.length} day(s) · ${money(data.total)}\n\nA confirmation is on its way to ${data.parentEmail}.\nWe'll send a reminder each week so you don't forget to order.`;
+    if (out.rejected && out.rejected.length) msg += `\n\nNot accepted (past cutoff): ${out.rejected.join(", ")}`;
+    alert(msg);
+    Object.keys(order).forEach(k => delete order[k]);
+    drawWeek(); refresh();
+  } catch(err){
+    alert("Order didn't go through: " + err.message + "\n\nNothing was charged. Try again, or call the office at (843) 355-9400.");
+    btn.disabled = false; refresh();
+  }
+});
+$("clear").addEventListener("click", () => {
+  if (!Object.keys(order).length) return;
+  Object.keys(order).forEach(k => delete order[k]);
+  drawWeek(); refresh();
+});
+
+/* ---------- feedback ---------- */
+function openFeedback(e){
+  if (e) e.preventDefault();
+  const ctx = ["","","— — — — — — — — — —","Please leave the lines below; they help us find the bug.",
+    "Screen: " + window.innerWidth + "x" + window.innerHeight,
+    "Browser: " + navigator.userAgent,
+    "Week shown: " + key(weekStart),
+    "Days selected: " + Object.keys(order).length,
+    "Grade: " + ($("grade").value || "none") + " | Teacher: " + ($("teacher").value || "none")].join("\n");
+  window.location.href = "mailto:" + FEEDBACK_TO +
+    "?subject=" + encodeURIComponent("WA Lunch alpha — feedback") +
+    "&body=" + encodeURIComponent("What were you trying to do?\n" + ctx);
+}
+$("feedback").addEventListener("click", openFeedback);
+$("feedbackTop").addEventListener("click", openFeedback);
+
+/* ---------- boot ---------- */
+buildGrades();
+weekStart = mondayOf(new Date());
+if (key(weekStart) < YEAR.start) weekStart = mondayOf(parse(YEAR.start));
+drawWeek(); refresh(); loadConfig();
+</script>
+</body>
+</html>
